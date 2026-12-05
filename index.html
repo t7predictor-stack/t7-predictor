@@ -5,70 +5,234 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>T7 Predictor</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#09111f;color:#eef4ff;font-family:Arial,sans-serif}
-header{padding:22px 18px;background:#101d30;border-bottom:1px solid #26364d}
-.logo{font-size:25px;font-weight:800;letter-spacing:1px}
+
+body{
+ margin:0;
+ background:#09111f;
+ color:#eef4ff;
+ font-family:Arial,sans-serif;
+}
+
+header{
+ padding:22px 18px;
+ background:#101d30;
+ border-bottom:1px solid #26364d;
+}
+
+.logo{
+ font-size:25px;
+ font-weight:800;
+ letter-spacing:1px;
+}
+
 .logo span{color:#35d58a}
-header p{color:#9aabc2;font-size:12px;margin-bottom:0}
-main{padding:18px;max-width:850px;margin:auto}
+
+header p{
+ color:#9aabc2;
+ font-size:12px;
+ margin-bottom:0;
+}
+
+main{
+ padding:18px;
+ max-width:850px;
+ margin:auto;
+}
+
 h2{font-size:19px}
-.panel{background:#132239;border:1px solid #263b57;border-radius:13px;padding:16px;margin:15px 0}
-label{display:block;color:#aebdd1;font-size:13px;margin:13px 0 6px}
-input,textarea,select{width:100%;background:#091526;color:white;border:1px solid #344965;border-radius:8px;padding:12px;font-size:14px}
-textarea{min-height:150px;resize:vertical}
-button{background:#27c981;color:#061a12;border:0;border-radius:8px;padding:13px 17px;font-weight:bold;cursor:pointer;margin-top:14px;width:100%}
-button.secondary{background:#263a53;color:white}
-.tabs{display:flex;gap:7px;overflow-x:auto;margin:15px 0}
-.tab{white-space:nowrap;width:auto;margin:0;background:#1a2b43;color:#c7d5e8}
-.tab.active{background:#27c981;color:#061a12}
-.muted{color:#9aabc2;font-size:13px;line-height:1.5}
-.result{border:1px solid #2c4661;background:#0c192a;border-radius:10px;padding:13px;margin-top:12px}
-.big{font-size:24px;font-weight:bold;color:#35d58a;margin:8px 0}
-.votes{display:flex;gap:8px;margin-top:12px}
-.vote{flex:1;text-align:center;background:#182b42;padding:12px 5px;border-radius:8px;font-size:12px}
-.vote strong{display:block;font-size:22px;margin-bottom:4px}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
-td,th{text-align:left;padding:10px 5px;border-bottom:1px solid #26364d}
+
+.panel{
+ background:#132239;
+ border:1px solid #263b57;
+ border-radius:13px;
+ padding:16px;
+ margin:15px 0;
+}
+
+label{
+ display:block;
+ color:#aebdd1;
+ font-size:13px;
+ margin:13px 0 6px;
+}
+
+input,textarea,select{
+ width:100%;
+ background:#091526;
+ color:white;
+ border:1px solid #344965;
+ border-radius:8px;
+ padding:12px;
+ font-size:14px;
+}
+
+textarea{
+ min-height:150px;
+ resize:vertical;
+}
+
+button{
+ background:#27c981;
+ color:#061a12;
+ border:0;
+ border-radius:8px;
+ padding:13px 17px;
+ font-weight:bold;
+ cursor:pointer;
+ margin-top:14px;
+ width:100%;
+}
+
+button.secondary{
+ background:#263a53;
+ color:white;
+}
+
+.tabs{
+ display:flex;
+ gap:7px;
+ overflow-x:auto;
+ margin:15px 0;
+}
+
+.tab{
+ white-space:nowrap;
+ min-width:105px;
+ width:auto;
+ margin:0;
+ background:#1a2b43;
+ color:#c7d5e8;
+}
+
+.tab.active{
+ background:#27c981;
+ color:#061a12;
+}
+
+.muted{
+ color:#9aabc2;
+ font-size:13px;
+ line-height:1.5;
+}
+
+.result{
+ border:1px solid #2c4661;
+ background:#0c192a;
+ border-radius:10px;
+ padding:13px;
+ margin-top:12px;
+ overflow-x:auto;
+}
+
+.big{
+ font-size:24px;
+ font-weight:bold;
+ color:#35d58a;
+ margin:8px 0;
+}
+
+.votes{
+ display:flex;
+ gap:8px;
+ margin-top:12px;
+}
+
+.vote{
+ flex:1;
+ text-align:center;
+ background:#182b42;
+ padding:12px 5px;
+ border-radius:8px;
+ font-size:12px;
+}
+
+.vote strong{
+ display:block;
+ font-size:22px;
+ margin-bottom:4px;
+}
+
+table{
+ width:100%;
+ border-collapse:collapse;
+ font-size:13px;
+ margin-top:12px;
+}
+
+td,th{
+ text-align:left;
+ padding:10px 5px;
+ border-bottom:1px solid #26364d;
+}
+
 th{color:#9aabc2}
-.tag{color:#35d58a;font-weight:bold}
-footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
+
+.tag{
+ color:#35d58a;
+ font-weight:bold;
+}
+
 .hidden{display:none}
+
+footer{
+ text-align:center;
+ padding:25px;
+ color:#788ba5;
+ font-size:12px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
  <div class="logo">T7 <span>PREDICTOR</span></div>
  <p>Football analytics • Odds intelligence • Ranked predictions</p>
 </header>
 
 <main>
- <section class="panel">
-  <h2>Prediction dashboard</h2>
-  <p class="muted">Your football prediction workspace. Start by analysing a match's Correct Score odds.</p>
-  <div class="tabs">
-   <button class="tab active" onclick="showTab('correct',this)">Correct Score</button>
-   <button class="tab" onclick="showTab('goals',this)">Goals</button>
-   <button class="tab" onclick="showTab('corners',this)">Corners</button>
-   <button class="tab" onclick="showTab('shots',this)">Shots</button>
-   <button class="tab" onclick="showTab('target',this)">Shots on Target</button>
-  </div>
- </section>
 
- <section id="correct" class="panel">
-  <h2>T7-CS Engine</h2>
-  <p class="muted">Enter scorelines and decimal odds from the same bookmaker and odds snapshot. The engine selects the seven shortest odds and counts their match outcomes.</p>
+<section class="panel">
+ <h2>Prediction dashboard</h2>
+ <p class="muted">
+ Your football prediction workspace. Start by analysing
+ a match's Correct Score odds.
+ </p>
 
-  <label>Home team</label>
-  <input id="home" placeholder="e.g. Arsenal">
-  <label>Away team</label>
-  <input id="away" placeholder="e.g. Chelsea">
-  <label>Competition</label>
-  <input id="league" placeholder="e.g. Premier League">
+ <div class="tabs">
+  <button class="tab active" onclick="showTab('correct',this)">Correct Score</button>
+  <button class="tab" onclick="showTab('goals',this)">Goals</button>
+  <button class="tab" onclick="showTab('corners',this)">Corners</button>
+  <button class="tab" onclick="showTab('shots',this)">Shots</button>
+  <button class="tab" onclick="showTab('target',this)">Shots on Target</button>
+ </div>
+</section>
 
-  <label>Correct Score odds</label>
-  <textarea id="scores">2-1, 8.60
+<section id="correct" class="panel">
+
+ <h2>T7-CS Engine</h2>
+
+ <p class="muted">
+ Enter scorelines and decimal odds from the same bookmaker
+ and odds snapshot. The engine selects the seven shortest
+ valid odds and counts their match outcomes.
+ </p>
+
+ <label>Home team</label>
+ <input id="home" placeholder="e.g. Arsenal">
+
+ <label>Away team</label>
+ <input id="away" placeholder="e.g. Chelsea">
+
+ <label>Competition</label>
+ <input id="league" placeholder="e.g. Premier League">
+
+ <label>Correct Score odds</label>
+
+ <textarea id="scores">2-1, 8.60
 2-0, 8.90
 1-1, 10.50
 3-1, 10.50
@@ -78,67 +242,122 @@ footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
 0-0, 18.00
 1-2, 19.00
 0-1, 20.00</textarea>
-  <p class="muted">Format: scoreline, decimal odds. One entry per line. Enter at least seven valid scorelines.</p>
-  <button onclick="analyse()">Analyse match</button>
-  <button class="secondary" onclick="clearResult()">Clear analysis</button>
 
-  <div id="output"></div>
- </section>
+ <p class="muted">
+ Format: scoreline, decimal odds. One entry per line.
+ At least seven unique valid scorelines are required.
+ </p>
 
- <section id="goals" class="panel hidden">
-  <h2>Goals market</h2>
-  <p class="muted">Over/Under 1.5, 2.5, 3.5 goals, BTTS, team goals and half-time markets.</p>
-  <p class="tag">Next development stage</p>
- </section>
+ <button onclick="analyse()">Analyse Match</button>
 
- <section id="corners" class="panel hidden">
-  <h2>Corner market</h2>
-  <p class="muted">Total corners, team corners, Over 2.5, Over 3.5, higher lines, half-time corners and corner handicaps.</p>
-  <p class="tag">Next development stage</p>
- </section>
+ <button class="secondary" onclick="clearResult()">Clear Analysis</button>
 
- <section id="shots" class="panel hidden">
-  <h2>Total shots market</h2>
-  <p class="muted">Match shots, team shots, and available Over/Under lines.</p>
-  <p class="tag">Next development stage</p>
- </section>
+ <div id="output" aria-live="polite"></div>
 
- <section id="target" class="panel hidden">
-  <h2>Shots on target market</h2>
-  <p class="muted">Match and team shots on target, analysed separately from total shots.</p>
-  <p class="tag">Next development stage</p>
- </section>
+</section>
+
+<section id="goals" class="panel hidden">
+ <h2>Goals Market</h2>
+ <p class="muted">
+ Over/Under 1.5, 2.5, 3.5 goals, BTTS, team goals,
+ first-half and second-half goals.
+ </p>
+ <p class="tag">Coming in a future update</p>
+</section>
+
+<section id="corners" class="panel hidden">
+ <h2>Corner Market</h2>
+ <p class="muted">
+ Total corners, team corners, Over 2.5, Over 3.5,
+ higher corner lines, half-time corners and handicaps.
+ </p>
+ <p class="tag">Coming in a future update</p>
+</section>
+
+<section id="shots" class="panel hidden">
+ <h2>Total Shots Market</h2>
+ <p class="muted">
+ Match shots, team shots and available Over/Under lines.
+ </p>
+ <p class="tag">Coming in a future update</p>
+</section>
+
+<section id="target" class="panel hidden">
+ <h2>Shots on Target Market</h2>
+ <p class="muted">
+ Match and team shots on target, analysed separately
+ from total shots.
+ </p>
+ <p class="tag">Coming in a future update</p>
+</section>
+
 </main>
 
-<footer>T7 Predictor • Early development version • Predictions are not guarantees</footer>
+<footer>
+ T7 Predictor • Early Development Version • Predictions are not guarantees
+</footer>
 
 <script>
-function showTab(id,button){
- document.querySelectorAll('main > section').forEach(s=>{
-  if(['correct','goals','corners','shots','target'].includes(s.id)){
-   s.classList.toggle('hidden',s.id!==id);
-  }
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,function(char){
+  return {
+   '&':'&amp;',
+   '<':'&lt;',
+   '>':'&gt;',
+   '"':'&quot;',
+   "'":'&#39;'
+  }[char];
  });
- document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+}
+
+function showTab(id,button){
+
+ const sections=['correct','goals','corners','shots','target'];
+
+ sections.forEach(function(section){
+  document.getElementById(section).classList.toggle(
+   'hidden',section!==id
+  );
+ });
+
+ document.querySelectorAll('.tab').forEach(function(tab){
+  tab.classList.remove('active');
+ });
+
  button.classList.add('active');
 }
 
 function analyse(){
+
  const home=document.getElementById('home').value.trim()||'Home';
  const away=document.getElementById('away').value.trim()||'Away';
  const league=document.getElementById('league').value.trim()||'Competition';
  const raw=document.getElementById('scores').value.trim();
- const lines=raw.split('\n');
+
+ const output=document.getElementById('output');
+
+ if(!raw){
+  output.innerHTML='<div class="result">Please enter Correct Score odds.</div>';
+  return;
+ }
+
+ const lines=raw.split(/\r?\n/);
  const entries=[];
  const errors=[];
+ const seenScores=new Set();
 
- lines.forEach((line,index)=>{
+ lines.forEach(function(line,index){
+
   if(!line.trim())return;
+
   const parts=line.split(',');
+
   if(parts.length!==2){
    errors.push('Line '+(index+1)+': invalid format');
    return;
   }
+
   const score=parts[0].trim();
   const odds=Number(parts[1].trim());
   const match=score.match(/^(\d+)\s*-\s*(\d+)$/);
@@ -147,61 +366,175 @@ function analyse(){
    errors.push('Line '+(index+1)+': invalid score or odds');
    return;
   }
-  const h=Number(match[1]),a=Number(match[2]);
-  entries.push({score,odds,outcome:h>a?'1':h===a?'X':'2'});
+
+  if(seenScores.has(score)){
+   errors.push('Line '+(index+1)+': duplicate scoreline');
+   return;
+  }
+
+  seenScores.add(score);
+
+  const h=Number(match[1]);
+  const a=Number(match[2]);
+
+  entries.push({
+   score:score,
+   odds:odds,
+   outcome:h>a?'1':h===a?'X':'2'
+  });
+
  });
 
  if(entries.length<7){
-  document.getElementById('output').innerHTML=
-   '<div class="result">Please enter at least seven valid scorelines. Found '+entries.length+'.</div>';
+
+  output.innerHTML=
+   '<div class="result">Only '+entries.length+
+   ' valid unique scorelines found. At least seven are required.'+
+   '<p class="muted">'+errors.map(escapeHTML).join('<br>')+
+   '</p></div>';
+
   return;
  }
 
- entries.sort((a,b)=>a.odds-b.odds);
+ // Sort odds from shortest to longest.
+ entries.sort(function(a,b){
+  return a.odds-b.odds;
+ });
+
+ // Select exactly seven shortest odds.
  const top=entries.slice(0,7);
+
+ // Count Home, Draw and Away votes.
  const votes={'1':0,'X':0,'2':0};
- top.forEach(e=>votes[e.outcome]++);
 
- const max=Math.max(votes['1'],votes.X,votes['2']);
- const winners=Object.keys(votes).filter(k=>votes[k]===max);
- const names={'1':'Home Win','X':'Draw','2':'Away Win'};
- const prediction=winners.length===1?names[winners[0]]:'No Clear Consensus';
- const strength=max>=5?'Strong
-const strength = winners.length > 1
- ? 'No clear consensus'
- : max >= 5 ? 'Strong consensus'
- : max === 4 ? 'Moderate consensus'
- : 'Weak consensus';
+ top.forEach(function(entry){
+  votes[entry.outcome]++;
+ });
 
- let rows=top.map((e,i)=>
-  '<tr><td>'+(i+1)+'</td><td>'+e.score+'</td><td>'+e.odds.toFixed(2)+'</td><td>'+names[e.outcome]+'</td></tr>'
- ).join('');
+ const max=Math.max(
+  votes['1'],
+  votes['X'],
+  votes['2']
+ );
 
- document.getElementById('output').innerHTML=`
+ const winners=Object.keys(votes).filter(function(key){
+  return votes[key]===max;
+ });
+
+ const names={
+  '1':'Home Win',
+  'X':'Draw',
+  '2':'Away Win'
+ };
+
+ let prediction;
+ let strength;
+
+ // Correct tie detection.
+ if(winners.length>1){
+
+  prediction='No Clear Consensus';
+  strength='No clear consensus';
+
+ }else{
+
+  prediction=names[winners[0]];
+
+  if(max>=5){
+   strength='Strong consensus';
+  }else if(max===4){
+   strength='Moderate consensus';
+  }else{
+   strength='Weak consensus';
+  }
+
+ }
+
+ // Build selected scoreline table.
+ const rows=top.map(function(entry,index){
+
+  return '<tr>'+
+   '<td>'+(index+1)+'</td>'+
+   '<td>'+escapeHTML(entry.score)+'</td>'+
+   '<td>'+entry.odds.toFixed(2)+'</td>'+
+   '<td>'+names[entry.outcome]+'</td>'+
+   '</tr>';
+
+ }).join('');
+
+ output.innerHTML=`
  <div class="result">
-  <div class="muted">${league}</div>
-  <h2>${home} vs ${away}</h2>
-  <div class="muted">T7-CS prediction</div>
+
+  <div class="muted">${escapeHTML(league)}</div>
+
+  <h2>${escapeHTML(home)} vs ${escapeHTML(away)}</h2>
+
+  <div class="muted">T7-CS Prediction</div>
+
   <div class="big">${prediction}</div>
-<div class="muted">${strength} • Based on seven shortest odds</div>
-  <div class="votes">
-   <div class="vote"><strong>${votes['1']}</strong>Home</div>
-   <div class="vote"><strong>${votes.X}</strong>Draw</div>
-   <div class="vote"><strong>${votes['2']}</strong>Away</div>
+
+  <div class="muted">
+   ${strength} • Based on seven shortest odds
   </div>
-  <h3>Selected seven scorelines</h3>
+
+  <div class="votes">
+
+   <div class="vote">
+    <strong>${votes['1']}</strong>
+    Home
+   </div>
+
+   <div class="vote">
+    <strong>${votes.X}</strong>
+    Draw
+   </div>
+
+   <div class="vote">
+    <strong>${votes['2']}</strong>
+    Away
+   </div>
+
+  </div>
+
+  <h3>Selected Seven Scorelines</h3>
+
   <table>
-   <thead><tr><th>#</th><th>Score</th><th>Odds</th><th>Outcome</th></tr></thead>
-   <tbody>${rows}</tbody>
+
+   <thead>
+    <tr>
+     <th>#</th>
+     <th>Score</th>
+     <th>Odds</th>
+     <th>Outcome</th>
+    </tr>
+   </thead>
+
+   <tbody>
+    ${rows}
+   </tbody>
+
   </table>
-  <p class="muted">This is a consensus vote, not a calibrated probability of winning. A 4–3 split is a plurality, not an absolute majority.</p>
-  ${errors.length?'<p class="muted">Skipped invalid entries: '+errors.length+'</p>':''}
- </div>`;
+
+  <p class="muted">
+   This is a consensus vote, not a calibrated probability
+   of winning. A 4–3 split is a plurality, not an absolute majority.
+  </p>
+
+  ${errors.length?
+   '<p class="muted">Skipped entries: '+
+   errors.length+' invalid or duplicate lines.</p>':''
+  }
+
+ </div>
+ `;
+
 }
 
 function clearResult(){
  document.getElementById('output').innerHTML='';
 }
+
 </script>
+
 </body>
 </html>
