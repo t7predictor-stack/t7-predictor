@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>T7 Predictor V3.0</title>
+<title>T7 Predictor V3.2</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#09111f;color:#eef4ff;font-family:Arial,sans-serif}
@@ -53,16 +54,19 @@ footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
 </head>
 
 <body>
+
 <header>
  <div class="logo">T7 <span>PREDICTOR</span></div>
  <p>Football analytics • Odds intelligence • Ranked predictions</p>
- <p>Version 3.0 — Automatic Match Discovery</p>
+ <p>Version 3.2 — Automatic Correct Score Analysis</p>
 </header>
 
 <main>
+
 <section class="panel">
  <h2>Prediction Dashboard</h2>
  <p class="muted">Discover fixtures automatically and analyse matches using T7's prediction engines.</p>
+
  <div class="tabs">
   <button class="tab active" onclick="showTab('multi',this)">Multi-Match</button>
   <button class="tab" onclick="showTab('single',this)">Single Match</button>
@@ -94,12 +98,14 @@ footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
      <option value="">All countries</option>
     </select>
    </div>
+
    <div>
     <label>League</label>
     <select id="leagueFilter" onchange="renderFixtures()">
      <option value="">All leagues</option>
     </select>
    </div>
+
    <div>
     <label>Match status</label>
     <select id="statusFilter" onchange="renderFixtures()">
@@ -118,11 +124,14 @@ footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
 
  <div class="result">
   <h2>Multi-Match Analysis</h2>
-  <p class="muted">Matches added from fixture discovery will appear here. Enter Correct Score odds separately for each match.</p>
+  <p class="muted">Add fixtures to retrieve available Correct Score odds automatically. You can also enter odds manually.</p>
+
   <div id="matchList"></div>
+
   <button class="secondary" onclick="addMatch()">+ Add Another Match</button>
   <button onclick="analyseAll()">Analyse All Matches</button>
   <button class="secondary" onclick="clearAll()">Clear All Matches</button>
+
   <div id="multiOutput"></div>
  </div>
 </section>
@@ -130,12 +139,16 @@ footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
 <section id="single" class="panel hidden">
  <h2>T7-CS Single Match Engine</h2>
  <p class="muted">Analyse one match using the seven shortest Correct Score odds.</p>
+
  <label>Home team</label>
  <input id="home" placeholder="e.g. Arsenal">
+
  <label>Away team</label>
  <input id="away" placeholder="e.g. Chelsea">
+
  <label>Competition</label>
  <input id="league" placeholder="e.g. Premier League">
+
  <label>Correct Score odds</label>
  <textarea id="scores">2-1, 8.60
 2-0, 8.90
@@ -147,8 +160,10 @@ footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
 0-0, 18.00
 1-2, 19.00
 0-1, 20.00</textarea>
+
  <button onclick="analyseSingle()">Analyse Match</button>
  <button class="secondary" onclick="document.getElementById('singleOutput').innerHTML=''">Clear Analysis</button>
+
  <div id="singleOutput"></div>
 </section>
 
@@ -175,34 +190,49 @@ footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
  <p class="muted">Match and team shots on target, analysed separately from total shots.</p>
  <p class="tag">Coming in a future update</p>
 </section>
+
 </main>
 
-<footer>T7 Predictor V3.0 • Predictions are analytical estimates, not guarantees</footer>
+<footer>T7 Predictor V3.2 • Predictions are analytical estimates, not guarantees</footer>
 
 <script>
-const API_BASE = 'https://t7-predictor-api.onrender.com';
+
+const API_BASE='https://t7-predictor-api.onrender.com';
 
 let matchCounter=0;
 let lastResults=[];
 let allFixtures=[];
 let fixturePage=1;
+let automaticAnalyses={};
+
 const fixturesPerPage=50;
 
+
 function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,function(c){
-  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+ return String(value??'').replace(/[&<>"']/g,function(c){
+  return {
+   '&':'&amp;',
+   '<':'&lt;',
+   '>':'&gt;',
+   '"':'&quot;',
+   "'":'&#39;'
+  }[c];
  });
 }
+
 
 function showTab(id,button){
  ['multi','single','goals','corners','shots','target'].forEach(function(s){
   document.getElementById(s).classList.toggle('hidden',s!==id);
  });
+
  document.querySelectorAll('.tab').forEach(function(b){
   b.classList.remove('active');
  });
+
  button.classList.add('active');
 }
+
 
 function getLagosDate(){
  const parts=new Intl.DateTimeFormat('en-CA',{
@@ -211,10 +241,14 @@ function getLagosDate(){
   month:'2-digit',
   day:'2-digit'
  }).formatToParts(new Date());
+
  const values={};
+
  parts.forEach(p=>values[p.type]=p.value);
+
  return values.year+'-'+values.month+'-'+values.day;
 }
+
 
 async function loadFixtures(){
  const date=document.getElementById('fixtureDate').value;
@@ -227,16 +261,22 @@ async function loadFixtures(){
  }
 
  message.textContent='Loading fixtures... The server may take a little time to wake up.';
+
  filters.classList.add('hidden');
  document.getElementById('fixtureList').innerHTML='';
  document.getElementById('fixtureCount').textContent='';
 
  try{
-  const response=await fetch(API_BASE+'/fixtures?date='+encodeURIComponent(date));
+  const response=await fetch(
+   API_BASE+'/fixtures?date='+encodeURIComponent(date)
+  );
+
   const data=await response.json();
 
   if(!response.ok){
-   throw new Error(data.detail?JSON.stringify(data.detail):'Server returned an error.');
+   throw new Error(
+    data.detail?JSON.stringify(data.detail):'Server returned an error.'
+   );
   }
 
   if(!Array.isArray(data.fixtures)){
@@ -246,17 +286,26 @@ async function loadFixtures(){
   allFixtures=data.fixtures;
   fixturePage=1;
 
-  const countries=[...new Set(allFixtures.map(f=>f.country).filter(Boolean))].sort();
+  const countries=[
+   ...new Set(allFixtures.map(f=>f.country).filter(Boolean))
+  ].sort();
+
   const countrySelect=document.getElementById('countryFilter');
+
   countrySelect.innerHTML='<option value="">All countries</option>'+
-   countries.map(c=>'<option value="'+escapeHTML(c)+'">'+escapeHTML(c)+'</option>').join('');
+   countries.map(c=>
+    '<option value="'+escapeHTML(c)+'">'+escapeHTML(c)+'</option>'
+   ).join('');
 
   document.getElementById('fixtureSearch').value='';
   document.getElementById('statusFilter').value='all';
+
   updateLeagueFilter();
 
   message.textContent='Successfully loaded '+data.total+' fixtures for '+date+'.';
+
   filters.classList.remove('hidden');
+
   renderFixtures();
 
  }catch(error){
@@ -264,33 +313,50 @@ async function loadFixtures(){
  }
 }
 
+
 function updateLeagueFilter(){
  const country=document.getElementById('countryFilter').value;
- const leagues=[...new Set(allFixtures
-  .filter(f=>!country||f.country===country)
-  .map(f=>f.league).filter(Boolean))].sort();
+
+ const leagues=[
+  ...new Set(allFixtures
+   .filter(f=>!country||f.country===country)
+   .map(f=>f.league)
+   .filter(Boolean))
+ ].sort();
 
  const select=document.getElementById('leagueFilter');
+
  select.innerHTML='<option value="">All leagues</option>'+
-  leagues.map(l=>'<option value="'+escapeHTML(l)+'">'+escapeHTML(l)+'</option>').join('');
+  leagues.map(l=>
+   '<option value="'+escapeHTML(l)+'">'+escapeHTML(l)+'</option>'
+  ).join('');
 
  fixturePage=1;
+
  renderFixtures();
 }
+
 
 function getStatusGroup(status){
  const s=String(status||'').toUpperCase();
 
- if(['FT','AET','PEN','CANC','ABD','AWD','WO'].includes(s))return 'finished';
+ if(['FT','AET','PEN','CANC','ABD','AWD','WO'].includes(s)){
+  return 'finished';
+ }
 
- if(['1H','HT','2H','ET','BT','P','LIVE','INT'].includes(s))return 'live';
+ if(['1H','HT','2H','ET','BT','P','LIVE','INT'].includes(s)){
+  return 'live';
+ }
 
  return 'upcoming';
 }
 
+
 function formatKickoff(value){
  if(!value)return 'Time unavailable';
+
  const d=new Date(value);
+
  if(Number.isNaN(d.getTime()))return 'Time unavailable';
 
  return d.toLocaleString('en-GB',{
@@ -303,123 +369,377 @@ function formatKickoff(value){
  })+' WAT';
 }
 
+
 function getFilteredFixtures(){
  const country=document.getElementById('countryFilter').value;
  const league=document.getElementById('leagueFilter').value;
  const status=document.getElementById('statusFilter').value;
- const search=document.getElementById('fixtureSearch').value.trim().toLowerCase();
+
+ const search=document.getElementById('fixtureSearch')
+  .value.trim().toLowerCase();
 
  return allFixtures.filter(function(f){
+
   if(country&&f.country!==country)return false;
   if(league&&f.league!==league)return false;
-  if(status!=='all'&&getStatusGroup(f.status)!==status)return false;
 
-  const searchable=[f.home,f.away,f.league,f.country].join(' ').toLowerCase();
+  if(status!=='all'&&getStatusGroup(f.status)!==status){
+   return false;
+  }
+
+  const searchable=[
+   f.home,f.away,f.league,f.country
+  ].join(' ').toLowerCase();
+
   if(search&&!searchable.includes(search))return false;
 
   return true;
  });
 }
 
+
 function renderFixtures(){
  const filtered=getFilteredFixtures();
+
  const list=document.getElementById('fixtureList');
  const count=document.getElementById('fixtureCount');
  const more=document.getElementById('moreFixtures');
 
- const totalPages=Math.ceil(filtered.length/fixturesPerPage);
  const visible=filtered.slice(0,fixturePage*fixturesPerPage);
 
- count.textContent='Showing '+visible.length+' of '+filtered.length+' matching fixtures.';
+ count.textContent='Showing '+visible.length+
+  ' of '+filtered.length+' matching fixtures.';
 
  if(!filtered.length){
   list.innerHTML='<div class="result">No fixtures match these filters. Try changing your search or filters.</div>';
+
   more.classList.add('hidden');
+
   return;
  }
 
  list.innerHTML=visible.map(function(f){
+
   const statusGroup=getStatusGroup(f.status);
+
   const statusText=statusGroup==='upcoming'?'Upcoming':
    statusGroup==='live'?'Live':'Finished';
 
   return `
    <div class="fixture">
-    <div class="fixture-meta">${escapeHTML(f.country)} • ${escapeHTML(f.league)}</div>
-    <div class="fixture-teams">${escapeHTML(f.home)} vs ${escapeHTML(f.away)}</div>
+
+    <div class="fixture-meta">
+     ${escapeHTML(f.country)} • ${escapeHTML(f.league)}
+    </div>
+
+    <div class="fixture-teams">
+     ${escapeHTML(f.home)} vs ${escapeHTML(f.away)}
+    </div>
+
     <div class="fixture-meta">
      ${formatKickoff(f.date)} •
-     <span class="status">${statusText} (${escapeHTML(f.status)})</span>
+     <span class="status">
+      ${statusText} (${escapeHTML(f.status)})
+     </span>
     </div>
-    <button class="small" onclick="addFixtureToAnalysis(${Number(f.fixture_id)})">Add to Analysis</button>
-   </div>`;
+
+    <button class="small"
+     onclick="addFixtureToAnalysis(${Number(f.fixture_id)})">
+     Add to Analysis
+    </button>
+
+   </div>
+  `;
  }).join('');
 
  more.classList.toggle('hidden',visible.length>=filtered.length);
 }
+
 
 function showMoreFixtures(){
  fixturePage++;
  renderFixtures();
 }
 
+
+// Add a fixture and automatically request its Correct Score odds.
 function addFixtureToAnalysis(id){
- const fixture=allFixtures.find(f=>Number(f.fixture_id)===Number(id));
+ const fixture=allFixtures.find(
+  f=>Number(f.fixture_id)===Number(id)
+ );
+
  if(!fixture)return;
 
- addMatch(fixture.home,fixture.away,fixture.league,'');
- document.getElementById('multiOutput').innerHTML=
-  '<div class="result">Added '+escapeHTML(fixture.home)+' vs '+escapeHTML(fixture.away)+'. Enter its Correct Score odds before analysis.</div>';
+ const cardId=addMatch(
+  fixture.home,
+  fixture.away,
+  fixture.league,
+  '',
+  fixture.fixture_id
+ );
 
- document.getElementById('matchList').scrollIntoView({behavior:'smooth',block:'start'});
+ document.getElementById('multiOutput').innerHTML=
+  '<div class="result">Added '+
+  escapeHTML(fixture.home)+' vs '+
+  escapeHTML(fixture.away)+
+  '. Retrieving available Correct Score odds...</div>';
+
+ document.getElementById('matchList').scrollIntoView({
+  behavior:'smooth',
+  block:'start'
+ });
+
+ fetchAutomaticOdds(cardId,fixture.fixture_id);
 }
 
-function addMatch(home='',away='',league='',odds=''){
+
+// Create a match card.
+function addMatch(home='',away='',league='',odds='',fixtureId=null){
  matchCounter++;
+
  const id=matchCounter;
+
  const card=document.createElement('div');
+
  card.className='match-card';
  card.id='match-'+id;
 
+ if(fixtureId){
+  card.dataset.fixtureId=fixtureId;
+ }
+
  card.innerHTML=`
- <div class="match-heading">
-  <h3>Match ${id}</h3>
-  <button class="danger small" onclick="removeMatch(${id})">Remove</button>
- </div>
- <label>Home team</label>
- <input class="m-home" placeholder="e.g. Arsenal" value="${escapeHTML(home)}">
- <label>Away team</label>
- <input class="m-away" placeholder="e.g. Chelsea" value="${escapeHTML(away)}">
- <label>Competition</label>
- <input class="m-league" placeholder="e.g. Premier League" value="${escapeHTML(league)}">
- <label>Correct Score odds</label>
- <textarea class="m-odds" placeholder="2-1, 8.60&#10;2-0, 9.00&#10;1-1, 10.50">${escapeHTML(odds)}</textarea>
- <p class="muted">Format: scoreline, decimal odds. One scoreline per line.</p>
+
+  <div class="match-heading">
+   <h3>Match ${id}</h3>
+   <button class="danger small" onclick="removeMatch(${id})">Remove</button>
+  </div>
+
+  <label>Home team</label>
+  <input class="m-home" placeholder="e.g. Arsenal" value="${escapeHTML(home)}">
+
+  <label>Away team</label>
+  <input class="m-away" placeholder="e.g. Chelsea" value="${escapeHTML(away)}">
+
+  <label>Competition</label>
+  <input class="m-league" placeholder="e.g. Premier League" value="${escapeHTML(league)}">
+
+  <div id="auto-status-${id}" class="result muted">
+   ${fixtureId?'Retrieving automatic odds...':'Manual odds entry'}
+  </div>
+
+  <div id="auto-bookmaker-${id}"></div>
+
+  <label>Correct Score odds</label>
+
+  <textarea class="m-odds"
+   placeholder="2-1, 8.60&#10;2-0, 9.00&#10;1-1, 10.50">${escapeHTML(odds)}</textarea>
+
+  <p class="muted">
+   Manual format: scoreline, decimal odds. One scoreline per line.
+   Entering manual odds overrides automatic analysis for this match.
+  </p>
  `;
+
  document.getElementById('matchList').appendChild(card);
+
+ return id;
 }
 
+
+// Retrieve automatic odds from the T7 backend.
+async function fetchAutomaticOdds(cardId,fixtureId){
+
+ const status=document.getElementById('auto-status-'+cardId);
+
+ const bookmakerArea=document.getElementById('auto-bookmaker-'+cardId);
+
+ if(!status)return;
+
+ status.textContent='Retrieving Correct Score odds from T7 server...';
+
+ try{
+
+  const response=await fetch(
+   API_BASE+'/correct-score-odds?fixture='+
+   encodeURIComponent(fixtureId)
+  );
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(
+    data.detail?JSON.stringify(data.detail):
+    'Could not retrieve odds.'
+   );
+  }
+
+  const card=document.getElementById('match-'+cardId);
+
+  if(!card)return;
+
+  const successful=(data.bookmakers_analysis||[]).filter(
+   item=>item.status==='success'
+  );
+
+  if(!successful.length){
+
+   status.textContent=
+    'Automatic odds are unavailable for this match. '+
+    'You can enter odds manually.';
+
+   return;
+  }
+
+  automaticAnalyses[cardId]=successful;
+
+  bookmakerArea.innerHTML=`
+
+   <label>Select bookmaker</label>
+
+   <select class="m-bookmaker"
+    onchange="selectAutomaticBookmaker(${cardId},this.value)">
+
+    ${successful.map((b,i)=>
+     '<option value="'+i+'">'+
+     escapeHTML(b.bookmaker)+
+     '</option>'
+    ).join('')}
+
+   </select>
+
+  `;
+
+  selectAutomaticBookmaker(cardId,0);
+
+ }catch(error){
+
+  if(!document.getElementById('match-'+cardId))return;
+
+  status.textContent=
+   'Automatic retrieval failed: '+error.message+
+   ' You can still enter odds manually.';
+ }
+}
+
+
+// Display the selected bookmaker's automatic T7-CS analysis.
+function selectAutomaticBookmaker(cardId,index){
+
+ const results=automaticAnalyses[cardId];
+
+ if(!results||!results[index])return;
+
+ const result=results[index];
+
+ const status=document.getElementById('auto-status-'+cardId);
+
+ if(!status)return;
+
+ const names={
+  '1':'Home Win',
+  'X':'Draw',
+  '2':'Away Win'
+ };
+
+ const top=result.selected_seven.map(item=>({
+  score:item.scoreline,
+  odds:Number(item.odd),
+  outcome:item.outcome
+ }));
+
+ status.innerHTML=`
+
+  <strong>Automatic odds retrieved</strong>
+
+  <p class="muted">
+   Bookmaker: ${escapeHTML(result.bookmaker)}<br>
+   Valid scorelines: ${result.valid_scorelines}<br>
+   Selected scorelines: ${result.selected_seven.length}<br>
+   Preliminary prediction:
+   <strong>${escapeHTML(names[result.prediction]||result.prediction)}</strong><br>
+   Votes: Home ${result.votes['1']} •
+   Draw ${result.votes.X} •
+   Away ${result.votes['2']}
+  </p>
+
+  <h3>Selected Seven Scorelines</h3>
+
+  ${selectedTable(top)}
+
+  <p class="muted">
+   These are the seven shortest valid odds from this bookmaker.
+  </p>
+ `;
+}
+
+
+// Remove a match card.
 function removeMatch(id){
+
  const card=document.getElementById('match-'+id);
+
  if(card)card.remove();
+
+ delete automaticAnalyses[id];
 }
 
+
+// Clear all match cards and their automatic results.
 function clearAll(){
+
  document.getElementById('matchList').innerHTML='';
  document.getElementById('multiOutput').innerHTML='';
+
  lastResults=[];
+ automaticAnalyses={};
+
  addMatch();
 }
 
+
+// Classify a scoreline.
+function classifyManualScore(score){
+
+ const value=String(score).trim();
+ const normalized=value.toLowerCase();
+
+ if(normalized.includes('any other')){
+
+  if(normalized.includes('home'))return '1';
+  if(normalized.includes('draw'))return 'X';
+  if(normalized.includes('away'))return '2';
+
+  return null;
+ }
+
+ const match=value.match(/^(\d+)\s*[-:]\s*(\d+)$/);
+
+ if(!match)return null;
+
+ const home=Number(match[1]);
+ const away=Number(match[2]);
+
+ if(home>away)return '1';
+ if(home===away)return 'X';
+
+ return '2';
+}
+
+
+// Original T7-CS calculation.
 function calculate(home,away,league,raw){
+
  const entries=[];
  const errors=[];
  const seen=new Set();
 
  raw.split(/\r?\n/).forEach(function(line,index){
+
   if(!line.trim())return;
 
   const parts=line.split(',');
+
   if(parts.length!==2){
    errors.push('Line '+(index+1)+': invalid format');
    return;
@@ -427,102 +747,202 @@ function calculate(home,away,league,raw){
 
   const score=parts[0].trim();
   const odds=Number(parts[1].trim());
-  const match=score.match(/^(\d+)\s*-\s*(\d+)$/);
 
-  if(!match||!Number.isFinite(odds)||odds<=1){
+  const outcome=classifyManualScore(score);
+
+  if(!outcome||!Number.isFinite(odds)||odds<=1){
    errors.push('Line '+(index+1)+': invalid score or odds');
    return;
   }
 
-  if(seen.has(score)){
+  const duplicateKey=score.toLowerCase();
+
+  if(seen.has(duplicateKey)){
    errors.push('Line '+(index+1)+': duplicate scoreline');
    return;
   }
 
-  seen.add(score);
-  const h=Number(match[1]);
-  const a=Number(match[2]);
+  seen.add(duplicateKey);
 
   entries.push({
    score:score,
    odds:odds,
-   outcome:h>a?'1':h===a?'X':'2'
+   outcome:outcome
   });
  });
 
  if(entries.length<7){
+
   return {
-   valid:false,home:home,away:away,league:league,
-   errors:errors,count:entries.length
+   valid:false,
+   home:home,
+   away:away,
+   league:league,
+   errors:errors,
+   count:entries.length
   };
  }
 
- entries.sort(function(a,b){return a.odds-b.odds;});
- const top=entries.slice(0,7);
- const votes={'1':0,'X':0,'2':0};
-
- top.forEach(function(e){votes[e.outcome]++;});
-
- const sortedVotes=Object.values(votes).sort(function(a,b){return b-a;});
- const max=sortedVotes[0];
-
- const winners=Object.keys(votes).filter(function(k){
-  return votes[k]===max;
+ // Stable ascending odds order.
+ entries.sort(function(a,b){
+  return a.odds-b.odds;
  });
 
- const names={'1':'Home Win','X':'Draw','2':'Away Win'};
+ // Exactly seven shortest odds.
+ const top=entries.slice(0,7);
+
+ const votes={
+  '1':0,
+  'X':0,
+  '2':0
+ };
+
+ top.forEach(function(e){
+  votes[e.outcome]++;
+ });
+
+ const sortedVotes=Object.values(votes).sort(
+  function(a,b){return b-a;}
+ );
+
+ const max=sortedVotes[0];
+
+ const winners=Object.keys(votes).filter(
+  function(k){return votes[k]===max;}
+ );
+
+ const names={
+  '1':'Home Win',
+  'X':'Draw',
+  '2':'Away Win'
+ };
+
  const tied=winners.length>1;
- const prediction=tied?'No Clear Consensus':names[winners[0]];
+
+ const prediction=tied?
+  'No Clear Consensus':
+  names[winners[0]];
 
  let strength;
- if(tied)strength='No clear consensus';
- else if(max>=5)strength='Strong consensus';
- else if(max===4)strength='Moderate consensus';
- else strength='Weak consensus';
+
+ if(tied){
+  strength='No clear consensus';
+ }else if(max>=5){
+  strength='Strong consensus';
+ }else if(max===4){
+  strength='Moderate consensus';
+ }else{
+  strength='Weak consensus';
+ }
 
  return {
-  valid:true,home:home,away:away,league:league,top:top,
-  votes:votes,max:max,second:sortedVotes[1],
-  prediction:prediction,strength:strength,tied:tied,errors:errors
+  valid:true,
+  home:home,
+  away:away,
+  league:league,
+  top:top,
+  votes:votes,
+  max:max,
+  second:sortedVotes[1],
+  prediction:prediction,
+  strength:strength,
+  tied:tied,
+  errors:errors
  };
 }
 
+
+// Display selected seven scorelines.
 function selectedTable(top){
- return '<table><thead><tr><th>#</th><th>Score</th><th>Odds</th><th>Outcome</th></tr></thead><tbody>'+
- top.map(function(e,i){
-  const name=e.outcome==='1'?'Home Win':e.outcome==='X'?'Draw':'Away Win';
-  return '<tr><td>'+(i+1)+'</td><td>'+escapeHTML(e.score)+'</td><td>'+e.odds.toFixed(2)+'</td><td>'+name+'</td></tr>';
- }).join('')+
- '</tbody></table>';
+
+ return '<table><thead><tr>'+
+  '<th>#</th><th>Score</th><th>Odds</th><th>Outcome</th>'+
+  '</tr></thead><tbody>'+
+
+  top.map(function(e,i){
+
+   const name=e.outcome==='1'?'Home Win':
+    e.outcome==='X'?'Draw':'Away Win';
+
+   return '<tr>'+
+    '<td>'+(i+1)+'</td>'+
+    '<td>'+escapeHTML(e.score)+'</td>'+
+    '<td>'+Number(e.odds).toFixed(2)+'</td>'+
+    '<td>'+name+'</td>'+
+    '</tr>';
+
+  }).join('')+
+
+  '</tbody></table>';
 }
 
+
+// Display a ranked match result.
 function matchCardResult(r,rank){
+
  return `
+
  <div class="result">
+
   <div class="match-heading">
    <span class="rank">#${rank}</span>
-   <span class="tag">${r.strength}</span>
+   <span class="tag">${escapeHTML(r.strength)}</span>
   </div>
+
   <div class="muted">${escapeHTML(r.league)}</div>
+
   <h3>${escapeHTML(r.home)} vs ${escapeHTML(r.away)}</h3>
-  <div class="big">${r.prediction}</div>
+
+  ${r.bookmaker?
+   '<p class="muted">Bookmaker: '+escapeHTML(r.bookmaker)+'</p>':
+   '<p class="muted">Source: Manual odds entry</p>'}
+
+  <div class="big">${escapeHTML(r.prediction)}</div>
+
   <div class="votes">
-   <div class="vote"><strong>${r.votes['1']}</strong>Home</div>
-   <div class="vote"><strong>${r.votes.X}</strong>Draw</div>
-   <div class="vote"><strong>${r.votes['2']}</strong>Away</div>
+
+   <div class="vote">
+    <strong>${r.votes['1']}</strong>Home
+   </div>
+
+   <div class="vote">
+    <strong>${r.votes.X}</strong>Draw
+   </div>
+
+   <div class="vote">
+    <strong>${r.votes['2']}</strong>Away
+   </div>
+
   </div>
+
   ${selectedTable(r.top)}
-  <p class="muted">Based on seven shortest odds. Consensus is not a calibrated probability.</p>
-  ${r.errors.length?'<p class="muted">Skipped '+r.errors.length+' invalid or duplicate entries.</p>':''}
- </div>`;
+
+  <p class="muted">
+   Based on seven shortest odds. Consensus is not a calibrated probability.
+  </p>
+
+  ${r.errors&&r.errors.length?
+   '<p class="muted">Skipped '+r.errors.length+
+   ' invalid or duplicate entries.</p>':''}
+
+ </div>
+
+ `;
 }
 
+
+// Analyse all match cards.
 function analyseAll(){
+
  const cards=document.querySelectorAll('.match-card');
+
  const output=document.getElementById('multiOutput');
 
  if(!cards.length){
-  output.innerHTML='<div class="result">Please add at least one match.</div>';
+
+  output.innerHTML=
+   '<div class="result">Please add at least one match.</div>';
+
   return;
  }
 
@@ -530,110 +950,278 @@ function analyseAll(){
  const invalid=[];
 
  cards.forEach(function(card,index){
+
   const home=card.querySelector('.m-home').value.trim()||'Home';
+
   const away=card.querySelector('.m-away').value.trim()||'Away';
+
   const league=card.querySelector('.m-league').value.trim()||'Competition';
+
   const raw=card.querySelector('.m-odds').value.trim();
 
-  if(!raw){
-   invalid.push('Match '+(index+1)+': no odds entered');
+  const cardId=card.id.replace('match-','');
+
+  const automatic=automaticAnalyses[cardId];
+
+  // Manual odds take priority when entered.
+  if(raw){
+
+   const result=calculate(home,away,league,raw);
+
+   if(result.valid){
+    results.push(result);
+   }else{
+    invalid.push(
+     'Match '+(index+1)+': only '+result.count+
+     ' valid unique scorelines; seven required.'
+    );
+   }
+
    return;
   }
 
-  const result=calculate(home,away,league,raw);
+  // Otherwise use the selected bookmaker's automatic analysis.
+  if(automatic&&automatic.length){
 
-  if(result.valid)results.push(result);
-  else invalid.push('Match '+(index+1)+': only '+result.count+' valid unique scorelines; seven required.');
+   const selector=card.querySelector('.m-bookmaker');
+
+   const selectedIndex=selector?
+    Number(selector.value):0;
+
+   const selected=automatic[selectedIndex];
+
+   if(selected){
+
+    const votes=selected.votes;
+
+    const voteValues=Object.values(votes).sort(
+     (a,b)=>b-a
+    );
+
+    results.push({
+
+     valid:true,
+
+     home:home,
+     away:away,
+     league:league,
+
+     top:selected.selected_seven.map(item=>({
+
+      score:item.scoreline,
+      odds:Number(item.odd),
+      outcome:item.outcome
+
+     })),
+
+     votes:votes,
+
+     max:selected.consensus_votes,
+     second:voteValues[1],
+
+     prediction:
+      selected.prediction==='1'?'Home Win':
+      selected.prediction==='X'?'Draw':
+      selected.prediction==='2'?'Away Win':
+      'No Clear Consensus',
+
+     strength:selected.consensus_strength+' consensus',
+
+     tied:selected.prediction==='No Clear Consensus',
+
+     errors:[],
+
+     bookmaker:selected.bookmaker
+
+    });
+
+    return;
+   }
+  }
+
+  invalid.push(
+   'Match '+(index+1)+
+   ': no automatic odds or manual odds entered.'
+  );
+
  });
 
+
+ // Rank predictions by consensus votes.
  results.sort(function(a,b){
+
   if(a.tied!==b.tied)return a.tied?1:-1;
+
   if(a.max!==b.max)return b.max-a.max;
+
   if(a.second!==b.second)return a.second-b.second;
+
   return 0;
  });
 
  lastResults=results;
 
- const decisive=results.filter(function(r){return !r.tied;});
- const tied=results.filter(function(r){return r.tied;});
+ const decisive=results.filter(function(r){
+  return !r.tied;
+ });
 
- let html='<div class="result"><h2>Analysis Summary</h2>'+
- '<div class="big">'+results.length+' matches analysed</div>'+
- '<p class="muted">'+decisive.length+' decisive results • '+tied.length+' tied results</p></div>';
+ const tied=results.filter(function(r){
+  return r.tied;
+ });
+
+
+ let html=
+
+  '<div class="result">'+
+   '<h2>Analysis Summary</h2>'+
+   '<div class="big">'+results.length+' matches analysed</div>'+
+   '<p class="muted">'+
+    decisive.length+' decisive results • '+
+    tied.length+' tied results'+
+   '</p>'+
+  '</div>';
+
 
  if(decisive.length){
+
   html+='<h2>Ranked Predictions</h2>';
+
   let rank=0;
   let previousKey='';
+
   decisive.forEach(function(r){
+
    const key=r.max+'-'+r.second;
+
    if(key!==previousKey)rank++;
+
    html+=matchCardResult(r,rank);
+
    previousKey=key;
   });
  }
 
+
  if(tied.length){
+
   html+='<h2>No Clear Consensus</h2>';
+
   tied.forEach(function(r){
    html+=matchCardResult(r,'—');
   });
  }
 
+
  if(!results.length){
-  html+='<div class="result">No matches could be analysed. Check that each match has at least seven valid unique scorelines.</div>';
+
+  html+=
+   '<div class="result">'+
+   'No matches could be analysed. Check automatic odds availability '+
+   'or enter at least seven valid scorelines manually.'+
+   '</div>';
  }
 
+
  if(invalid.length){
-  html+='<div class="result"><h3>Matches needing attention</h3><ul>'+
-   invalid.map(escapeHTML).map(function(x){return '<li>'+x+'</li>';}).join('')+
-   '</ul></div>';
+
+  html+=
+   '<div class="result">'+
+    '<h3>Matches needing attention</h3>'+
+    '<ul>'+
+     invalid.map(function(x){
+      return '<li>'+escapeHTML(x)+'</li>';
+     }).join('')+
+    '</ul>'+
+   '</div>';
  }
+
 
  output.innerHTML=html;
 }
 
+
+// Single-match manual analysis.
 function analyseSingle(){
+
  const home=document.getElementById('home').value.trim()||'Home';
+
  const away=document.getElementById('away').value.trim()||'Away';
+
  const league=document.getElementById('league').value.trim()||'Competition';
+
  const raw=document.getElementById('scores').value.trim();
+
  const output=document.getElementById('singleOutput');
 
  const r=calculate(home,away,league,raw);
 
  if(!r.valid){
-  output.innerHTML='<div class="result">Only '+r.count+
+
+  output.innerHTML=
+   '<div class="result">Only '+r.count+
    ' valid unique scorelines found. At least seven are required.</div>';
+
   return;
  }
 
+
  output.innerHTML=`
+
  <div class="result">
+
   <div class="muted">${escapeHTML(r.league)}</div>
+
   <h2>${escapeHTML(r.home)} vs ${escapeHTML(r.away)}</h2>
+
   <div class="muted">T7-CS Prediction</div>
-  <div class="big">${r.prediction}</div>
-  <div class="muted">${r.strength}</div>
+
+  <div class="big">${escapeHTML(r.prediction)}</div>
+
+  <div class="muted">${escapeHTML(r.strength)}</div>
+
   <div class="votes">
-   <div class="vote"><strong>${r.votes['1']}</strong>Home</div>
-   <div class="vote"><strong>${r.votes.X}</strong>Draw</div>
-   <div class="vote"><strong>${r.votes['2']}</strong>Away</div>
+
+   <div class="vote">
+    <strong>${r.votes['1']}</strong>Home
+   </div>
+
+   <div class="vote">
+    <strong>${r.votes.X}</strong>Draw
+   </div>
+
+   <div class="vote">
+    <strong>${r.votes['2']}</strong>Away
+   </div>
+
   </div>
+
   <h3>Selected Seven Scorelines</h3>
+
   ${selectedTable(r.top)}
-  <p class="muted">Consensus vote, not a calibrated probability of winning.</p>
-  ${r.errors.length?'<p class="muted">Skipped '+r.errors.length+' invalid or duplicate entries.</p>':''}
- </div>`;
+
+  <p class="muted">
+   Consensus vote, not a calibrated probability of winning.
+  </p>
+
+  ${r.errors.length?
+   '<p class="muted">Skipped '+r.errors.length+
+   ' invalid or duplicate entries.</p>':''}
+
+ </div>
+
+ `;
 }
+
 
 // Start with two empty match cards.
 addMatch();
 addMatch();
 
+
 // Default date uses Nigeria time.
 document.getElementById('fixtureDate').value=getLagosDate();
+
 </script>
+
 </body>
 </html>
