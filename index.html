@@ -166,7 +166,12 @@ function analyse(){
  const winners=Object.keys(votes).filter(k=>votes[k]===max);
  const names={'1':'Home Win','X':'Draw','2':'Away Win'};
  const prediction=winners.length===1?names[winners[0]]:'No Clear Consensus';
- const strength=max>=5?'Strong consensus':max===4?'Moderate consensus':'Weak consensus';
+ const strength=max>=5?'Strong
+const strength = winners.length > 1
+ ? 'No clear consensus'
+ : max >= 5 ? 'Strong consensus'
+ : max === 4 ? 'Moderate consensus'
+ : 'Weak consensus';
 
  let rows=top.map((e,i)=>
   '<tr><td>'+(i+1)+'</td><td>'+e.score+'</td><td>'+e.odds.toFixed(2)+'</td><td>'+names[e.outcome]+'</td></tr>'
