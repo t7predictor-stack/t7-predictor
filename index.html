@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>T7 Predictor V2.0</title>
+<title>T7 Predictor V3.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#09111f;color:#eef4ff;font-family:Arial,sans-serif}
@@ -17,7 +17,7 @@ main{max-width:900px;margin:auto;padding:16px}
 h2{font-size:19px}
 h3{font-size:16px}
 label{display:block;color:#aebdd1;font-size:13px;margin:13px 0 6px}
-input,textarea{width:100%;background:#091526;color:white;border:1px solid #344965;border-radius:8px;padding:12px;font-size:14px}
+input,textarea,select{width:100%;background:#091526;color:white;border:1px solid #344965;border-radius:8px;padding:12px;font-size:14px}
 textarea{min-height:125px;resize:vertical}
 button{background:#27c981;color:#061a12;border:0;border-radius:8px;padding:13px;font-weight:bold;cursor:pointer;margin-top:12px;width:100%}
 button.secondary{background:#263a53;color:white}
@@ -39,7 +39,16 @@ th{color:#9aabc2}
 .rank{font-size:20px;font-weight:bold;color:#35d58a}
 .match-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .match-heading button{margin:0}
+.fixture{background:#0c192a;border:1px solid #2c4661;border-radius:10px;padding:13px;margin:10px 0}
+.fixture-teams{font-weight:bold;font-size:15px;margin:8px 0}
+.fixture-meta{color:#9aabc2;font-size:12px;line-height:1.6}
+.fixture button{margin-top:9px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.filters label{margin-top:8px}
+.status{display:inline-block;background:#263a53;color:#d5e4f6;border-radius:5px;padding:4px 7px;font-size:11px}
+#fixtureList{margin-top:12px}
 footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
+@media(max-width:520px){.filters{grid-template-columns:1fr}}
 </style>
 </head>
 
@@ -47,13 +56,13 @@ footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
 <header>
  <div class="logo">T7 <span>PREDICTOR</span></div>
  <p>Football analytics • Odds intelligence • Ranked predictions</p>
- <p>Version 2.0 — Multi-Match Analysis</p>
+ <p>Version 3.0 — Automatic Match Discovery</p>
 </header>
 
 <main>
 <section class="panel">
  <h2>Prediction Dashboard</h2>
- <p class="muted">Analyse football matches, compare consensus strength and rank your predictions.</p>
+ <p class="muted">Discover fixtures automatically and analyse matches using T7's prediction engines.</p>
  <div class="tabs">
   <button class="tab active" onclick="showTab('multi',this)">Multi-Match</button>
   <button class="tab" onclick="showTab('single',this)">Single Match</button>
@@ -65,31 +74,68 @@ footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
 </section>
 
 <section id="multi" class="panel">
- <h2>Multi-Match Analysis</h2>
- <p class="muted">Add as many matches as you want. Enter the Correct Score odds for each match separately. T7 will select the seven shortest valid odds and rank the results.</p>
+ <h2>Automatic Match Discovery</h2>
+ <p class="muted">Load real fixtures from the T7 Predictor server. Select a match to add it to your analysis list.</p>
 
- <div id="matchList"></div>
+ <label>Select fixture date</label>
+ <input type="date" id="fixtureDate">
 
- <button class="secondary" onclick="addMatch()">+ Add Another Match</button>
- <button onclick="analyseAll()">Analyse All Matches</button>
- <button class="secondary" onclick="clearAll()">Clear All Matches</button>
+ <button onclick="loadFixtures()">Load Fixtures</button>
+ <div id="fixtureMessage" class="muted"></div>
 
- <div id="multiOutput"></div>
+ <div id="fixtureFilters" class="hidden">
+  <label>Search teams or competitions</label>
+  <input id="fixtureSearch" placeholder="Search Arsenal, Chelsea, Premier League..." oninput="renderFixtures()">
+
+  <div class="filters">
+   <div>
+    <label>Country</label>
+    <select id="countryFilter" onchange="updateLeagueFilter()">
+     <option value="">All countries</option>
+    </select>
+   </div>
+   <div>
+    <label>League</label>
+    <select id="leagueFilter" onchange="renderFixtures()">
+     <option value="">All leagues</option>
+    </select>
+   </div>
+   <div>
+    <label>Match status</label>
+    <select id="statusFilter" onchange="renderFixtures()">
+     <option value="all">All matches</option>
+     <option value="upcoming">Upcoming</option>
+     <option value="live">Live</option>
+     <option value="finished">Finished</option>
+    </select>
+   </div>
+  </div>
+
+  <div id="fixtureCount" class="muted"></div>
+  <div id="fixtureList"></div>
+  <button class="secondary" id="moreFixtures" onclick="showMoreFixtures()">Show More Matches</button>
+ </div>
+
+ <div class="result">
+  <h2>Multi-Match Analysis</h2>
+  <p class="muted">Matches added from fixture discovery will appear here. Enter Correct Score odds separately for each match.</p>
+  <div id="matchList"></div>
+  <button class="secondary" onclick="addMatch()">+ Add Another Match</button>
+  <button onclick="analyseAll()">Analyse All Matches</button>
+  <button class="secondary" onclick="clearAll()">Clear All Matches</button>
+  <div id="multiOutput"></div>
+ </div>
 </section>
 
 <section id="single" class="panel hidden">
  <h2>T7-CS Single Match Engine</h2>
  <p class="muted">Analyse one match using the seven shortest Correct Score odds.</p>
-
  <label>Home team</label>
  <input id="home" placeholder="e.g. Arsenal">
-
  <label>Away team</label>
  <input id="away" placeholder="e.g. Chelsea">
-
  <label>Competition</label>
  <input id="league" placeholder="e.g. Premier League">
-
  <label>Correct Score odds</label>
  <textarea id="scores">2-1, 8.60
 2-0, 8.90
@@ -101,7 +147,6 @@ footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
 0-0, 18.00
 1-2, 19.00
 0-1, 20.00</textarea>
-
  <button onclick="analyseSingle()">Analyse Match</button>
  <button class="secondary" onclick="document.getElementById('singleOutput').innerHTML=''">Clear Analysis</button>
  <div id="singleOutput"></div>
@@ -132,11 +177,16 @@ footer{text-align:center;padding:25px;color:#788ba5;font-size:12px}
 </section>
 </main>
 
-<footer>T7 Predictor V2.0 • Consensus analysis is not a guarantee of winning</footer>
+<footer>T7 Predictor V3.0 • Predictions are analytical estimates, not guarantees</footer>
 
 <script>
+const API_BASE = 'https://t7-predictor-api.onrender.com';
+
 let matchCounter=0;
 let lastResults=[];
+let allFixtures=[];
+let fixturePage=1;
+const fixturesPerPage=50;
 
 function escapeHTML(value){
  return String(value).replace(/[&<>"']/g,function(c){
@@ -152,6 +202,176 @@ function showTab(id,button){
   b.classList.remove('active');
  });
  button.classList.add('active');
+}
+
+function getLagosDate(){
+ const parts=new Intl.DateTimeFormat('en-CA',{
+  timeZone:'Africa/Lagos',
+  year:'numeric',
+  month:'2-digit',
+  day:'2-digit'
+ }).formatToParts(new Date());
+ const values={};
+ parts.forEach(p=>values[p.type]=p.value);
+ return values.year+'-'+values.month+'-'+values.day;
+}
+
+async function loadFixtures(){
+ const date=document.getElementById('fixtureDate').value;
+ const message=document.getElementById('fixtureMessage');
+ const filters=document.getElementById('fixtureFilters');
+
+ if(!date){
+  message.textContent='Please select a date.';
+  return;
+ }
+
+ message.textContent='Loading fixtures... The server may take a little time to wake up.';
+ filters.classList.add('hidden');
+ document.getElementById('fixtureList').innerHTML='';
+ document.getElementById('fixtureCount').textContent='';
+
+ try{
+  const response=await fetch(API_BASE+'/fixtures?date='+encodeURIComponent(date));
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.detail?JSON.stringify(data.detail):'Server returned an error.');
+  }
+
+  if(!Array.isArray(data.fixtures)){
+   throw new Error('The server response did not contain a fixtures list.');
+  }
+
+  allFixtures=data.fixtures;
+  fixturePage=1;
+
+  const countries=[...new Set(allFixtures.map(f=>f.country).filter(Boolean))].sort();
+  const countrySelect=document.getElementById('countryFilter');
+  countrySelect.innerHTML='<option value="">All countries</option>'+
+   countries.map(c=>'<option value="'+escapeHTML(c)+'">'+escapeHTML(c)+'</option>').join('');
+
+  document.getElementById('fixtureSearch').value='';
+  document.getElementById('statusFilter').value='all';
+  updateLeagueFilter();
+
+  message.textContent='Successfully loaded '+data.total+' fixtures for '+date+'.';
+  filters.classList.remove('hidden');
+  renderFixtures();
+
+ }catch(error){
+  message.textContent='Could not load fixtures: '+error.message;
+ }
+}
+
+function updateLeagueFilter(){
+ const country=document.getElementById('countryFilter').value;
+ const leagues=[...new Set(allFixtures
+  .filter(f=>!country||f.country===country)
+  .map(f=>f.league).filter(Boolean))].sort();
+
+ const select=document.getElementById('leagueFilter');
+ select.innerHTML='<option value="">All leagues</option>'+
+  leagues.map(l=>'<option value="'+escapeHTML(l)+'">'+escapeHTML(l)+'</option>').join('');
+
+ fixturePage=1;
+ renderFixtures();
+}
+
+function getStatusGroup(status){
+ const s=String(status||'').toUpperCase();
+
+ if(['FT','AET','PEN','CANC','ABD','AWD','WO'].includes(s))return 'finished';
+
+ if(['1H','HT','2H','ET','BT','P','LIVE','INT'].includes(s))return 'live';
+
+ return 'upcoming';
+}
+
+function formatKickoff(value){
+ if(!value)return 'Time unavailable';
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return 'Time unavailable';
+
+ return d.toLocaleString('en-GB',{
+  timeZone:'Africa/Lagos',
+  day:'2-digit',
+  month:'short',
+  hour:'2-digit',
+  minute:'2-digit',
+  hour12:false
+ })+' WAT';
+}
+
+function getFilteredFixtures(){
+ const country=document.getElementById('countryFilter').value;
+ const league=document.getElementById('leagueFilter').value;
+ const status=document.getElementById('statusFilter').value;
+ const search=document.getElementById('fixtureSearch').value.trim().toLowerCase();
+
+ return allFixtures.filter(function(f){
+  if(country&&f.country!==country)return false;
+  if(league&&f.league!==league)return false;
+  if(status!=='all'&&getStatusGroup(f.status)!==status)return false;
+
+  const searchable=[f.home,f.away,f.league,f.country].join(' ').toLowerCase();
+  if(search&&!searchable.includes(search))return false;
+
+  return true;
+ });
+}
+
+function renderFixtures(){
+ const filtered=getFilteredFixtures();
+ const list=document.getElementById('fixtureList');
+ const count=document.getElementById('fixtureCount');
+ const more=document.getElementById('moreFixtures');
+
+ const totalPages=Math.ceil(filtered.length/fixturesPerPage);
+ const visible=filtered.slice(0,fixturePage*fixturesPerPage);
+
+ count.textContent='Showing '+visible.length+' of '+filtered.length+' matching fixtures.';
+
+ if(!filtered.length){
+  list.innerHTML='<div class="result">No fixtures match these filters. Try changing your search or filters.</div>';
+  more.classList.add('hidden');
+  return;
+ }
+
+ list.innerHTML=visible.map(function(f){
+  const statusGroup=getStatusGroup(f.status);
+  const statusText=statusGroup==='upcoming'?'Upcoming':
+   statusGroup==='live'?'Live':'Finished';
+
+  return `
+   <div class="fixture">
+    <div class="fixture-meta">${escapeHTML(f.country)} • ${escapeHTML(f.league)}</div>
+    <div class="fixture-teams">${escapeHTML(f.home)} vs ${escapeHTML(f.away)}</div>
+    <div class="fixture-meta">
+     ${formatKickoff(f.date)} •
+     <span class="status">${statusText} (${escapeHTML(f.status)})</span>
+    </div>
+    <button class="small" onclick="addFixtureToAnalysis(${Number(f.fixture_id)})">Add to Analysis</button>
+   </div>`;
+ }).join('');
+
+ more.classList.toggle('hidden',visible.length>=filtered.length);
+}
+
+function showMoreFixtures(){
+ fixturePage++;
+ renderFixtures();
+}
+
+function addFixtureToAnalysis(id){
+ const fixture=allFixtures.find(f=>Number(f.fixture_id)===Number(id));
+ if(!fixture)return;
+
+ addMatch(fixture.home,fixture.away,fixture.league,'');
+ document.getElementById('multiOutput').innerHTML=
+  '<div class="result">Added '+escapeHTML(fixture.home)+' vs '+escapeHTML(fixture.away)+'. Enter its Correct Score odds before analysis.</div>';
+
+ document.getElementById('matchList').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function addMatch(home='',away='',league='',odds=''){
@@ -232,12 +452,8 @@ function calculate(home,away,league,raw){
 
  if(entries.length<7){
   return {
-   valid:false,
-   home:home,
-   away:away,
-   league:league,
-   errors:errors,
-   count:entries.length
+   valid:false,home:home,away:away,league:league,
+   errors:errors,count:entries.length
   };
  }
 
@@ -255,7 +471,6 @@ function calculate(home,away,league,raw){
  });
 
  const names={'1':'Home Win','X':'Draw','2':'Away Win'};
-
  const tied=winners.length>1;
  const prediction=tied?'No Clear Consensus':names[winners[0]];
 
@@ -266,18 +481,9 @@ function calculate(home,away,league,raw){
  else strength='Weak consensus';
 
  return {
-  valid:true,
-  home:home,
-  away:away,
-  league:league,
-  top:top,
-  votes:votes,
-  max:max,
-  second:sortedVotes[1],
-  prediction:prediction,
-  strength:strength,
-  tied:tied,
-  errors:errors
+  valid:true,home:home,away:away,league:league,top:top,
+  votes:votes,max:max,second:sortedVotes[1],
+  prediction:prediction,strength:strength,tied:tied,errors:errors
  };
 }
 
@@ -340,9 +546,6 @@ function analyseAll(){
   else invalid.push('Match '+(index+1)+': only '+result.count+' valid unique scorelines; seven required.');
  });
 
- // Rank decisive matches first.
- // Higher leading vote count ranks higher.
- // For equal leading votes, lower second-highest count ranks higher.
  results.sort(function(a,b){
   if(a.tied!==b.tied)return a.tied?1:-1;
   if(a.max!==b.max)return b.max-a.max;
@@ -429,6 +632,8 @@ function analyseSingle(){
 addMatch();
 addMatch();
 
+// Default date uses Nigeria time.
+document.getElementById('fixtureDate').value=getLagosDate();
 </script>
 </body>
 </html>
